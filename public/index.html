@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUSS · Dab Tracking</title>
+<meta name="description" content="Throw your arms side to side at the camera and every throw goes HUSS.">
+<meta name="theme-color" content="#16181d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316181d'/%3E%3Cpath d='M10 8v16M22 8v16M10 16h12' stroke='%233df5aa' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #101216;
+    --panel: #1a1d23;
+    --field: #101216;
+    --line: rgba(255, 255, 255, .1);
+    --text: #e9ebef;
+    --muted: #9aa0ab;
+    --dim: #6d737e;
+    --green: #3df5aa;
+    --purple: #ab8cff;
+    --yellow: #ffc033;
+    --red: #ff5f5f;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --sans: Barlow, "Segoe UI", system-ui, sans-serif;
+    --fat: Fredoka, "Arial Rounded MT Bold", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 500 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  .stage { max-width: 1120px; margin: 0 auto; padding: clamp(10px, 2.4vw, 26px) 16px 40px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* the "Dab Tracking" window */
+  .window { border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 30px 80px -30px #000, 0 0 0 1px rgba(255, 255, 255, .12); }
+  .titlebar { position: relative; height: 34px; display: grid; place-items: center; background: #ebe9ec; color: #3b3a3d; font: 600 14px/1 var(--sans); }
+  .lights { position: absolute; left: 14px; display: flex; gap: 8px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; background: #cfcdd0; }
+  .lights i:nth-child(2) { background: #f6b32c; }
+  .lights i:nth-child(3) { background: #27c13f; }
+  .viewport { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 82vh; margin: 0 auto; background: #000; }
+  .viewport:has(.intro:not([hidden])) { min-height: min(500px, 84vh); }
+  .viewport:fullscreen { width: 100vw; height: 100vh; max-height: none; aspect-ratio: auto; }
+  #canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+  #video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+  /* start screen */
+  .intro { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; overflow: auto; background: #1d2026; }
+  .card { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 380px); align-items: center; gap: 10px 44px; }
+  .card svg { width: 100%; height: auto; overflow: visible; }
+  .card h1 { margin: 0; font: 700 clamp(38px, 6vw, 62px)/.98 var(--fat); letter-spacing: .01em; color: var(--green); }
+  .card h1 span { display: block; }
+  .card h1 span:nth-child(2) { color: var(--red); }
+  .card h1 span:nth-child(3) { color: var(--purple); }
+  .card p { margin: 14px 0 20px; color: #c9cdd5; font-size: 16.5px; text-wrap: pretty; }
+  .card .status { margin: 14px 0 0; min-height: 3em; font: 12.5px/1.5 var(--mono); color: var(--muted); }
+  .card .status.err { color: #ff9a9a; }
+  /* the move: right, left, right, rest */
+  .pose { opacity: 0; animation: 1.7s steps(1) infinite; }
+  .pose.a { animation-name: pa; } .pose.b { animation-name: pb; } .pose.c { animation-name: pc; } .pose.rest { animation-name: pr; }
+  @keyframes pa { 0% { opacity: 1; } 14% { opacity: 0; } }
+  @keyframes pb { 0% { opacity: 0; } 14% { opacity: 1; } 28% { opacity: 0; } }
+  @keyframes pc { 0% { opacity: 0; } 28% { opacity: 1; } 56% { opacity: 0; } }
+  @keyframes pr { 0% { opacity: 0; } 56% { opacity: 1; } }
+
+  /* controls */
+  .btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 13px; border: 1px solid var(--line); border-radius: 8px; background: #262a32; color: var(--text); font: 600 14px/1 var(--sans); white-space: nowrap; cursor: pointer; }
+  .btn:hover { background: #30353f; }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible, select:focus-visible, .choice:focus-visible, input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  .btn.primary { min-height: 48px; padding: 0 26px; border: 0; border-radius: 10px; background: var(--green); color: #07130d; font-size: 17px; }
+  .btn.primary:hover { background: #7bfac8; }
+  .btn .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
+  .btn.on { background: #4a2226; border-color: #a24048; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; padding: 11px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .bar label, .bar .group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; color: var(--muted); font-weight: 600; }
+  .bar output { min-width: 2.2ch; color: var(--text); font-variant-numeric: tabular-nums; }
+  .bar .end { margin-left: auto; }
+  input[type=range] { width: 130px; accent-color: var(--green); }
+  input[type=text] { width: 7.2em; height: 36px; padding: 0 10px; background: var(--field); border: 1px solid var(--line); border-radius: 8px; color: #fff; font: 600 17px/1 var(--fat); text-transform: uppercase; }
+  select { max-width: 200px; height: 36px; padding: 0 28px 0 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); font: 500 14px/1.2 var(--sans); text-overflow: ellipsis; appearance: none; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239aa0ab' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center; }
+  #soundName { max-width: 17ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 500; }
+
+  .choices { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; padding-top: 4px; }
+  .choice { appearance: none; display: block; padding: 12px 14px; text-align: left; background: var(--field); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font: 500 14px/1.45 var(--sans); cursor: pointer; }
+  .choice:hover { border-color: rgba(255, 255, 255, .28); }
+  .choice b { display: block; margin-bottom: 3px; color: var(--text); font-size: 15px; font-weight: 600; }
+  .choice.on { border-color: var(--red); }
+  .choice.on b { color: #ff9a9a; }
+
+  .terminal { background: #15171b; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .log { height: 150px; overflow: auto; padding: 11px 16px; font: 12.5px/1.65 var(--mono); color: #c3c7cf; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; }
+  .log .hit { color: var(--green); }
+  .log .dab { color: var(--yellow); }
+  .log .err { color: #ff9a9a; }
+  .log .dim { color: var(--dim); }
+  .keys { margin: 0 4px; font-size: 13.5px; color: var(--dim); }
+  kbd { padding: 1px 6px; background: #262a32; border-radius: 5px; color: #c3c7cf; font: 600 12px/1.5 var(--mono); }
+
+  .drop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(10, 12, 15, .82); font: 600 clamp(20px, 4vw, 34px)/1.2 var(--fat); text-align: center; }
+
+  @media (max-width: 700px) {
+    .stage { padding-inline: 10px; }
+    .card { grid-template-columns: minmax(0, 340px); justify-items: center; text-align: center; gap: 0; }
+    .card svg { width: 190px; }
+    .card h1 { font-size: 34px; }
+    .card h1 span { display: inline; }
+    .card p { margin: 10px 0 16px; font-size: 15.5px; }
+    .bar { gap: 12px 18px; }
+    .bar .end { margin-left: 0; }
+    .log { height: 116px; }
+  }
+  @media (hover: none) { .keys { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .pose { animation: none; } .pose.a { opacity: 1; } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="window" aria-label="Dab Tracking">
+    <header class="titlebar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>Dab Tracking</header>
+    <div class="viewport" id="viewport">
+      <canvas id="canvas" width="1280" height="720"></canvas>
+      <video id="video" playsinline muted autoplay></video>
+      <div class="intro" id="intro">
+        <div class="card">
+          <svg viewBox="0 0 300 250" role="img" aria-label="A figure throwing both arms right, left, right">
+            <defs>
+              <!-- both arms thrown to one side: one shoots out, the other folds up by the face -->
+              <g id="throw" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="22">
+                <path d="M184 128 L222 146 L262 150" stroke="#8a919e"/>
+                <path d="M116 128 L128 168 L164 122" stroke="#a2a9b6"/>
+                <circle cx="268" cy="150" r="13" fill="#e9b99a" stroke="none"/>
+                <circle cx="167" cy="116" r="13" fill="#e9b99a" stroke="none"/>
+              </g>
+            </defs>
+            <circle cx="150" cy="66" r="31" fill="#e9b99a"/>
+            <path d="M119 62 a31 31 0 0 1 62 0 q-31 -20 -62 0z" fill="#33363d"/>
+            <path d="M104 236 V146 a34 34 0 0 1 34 -34 h24 a34 34 0 0 1 34 34 v90z" fill="#767d8a"/>
+            <g class="pose rest">
+              <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="22">
+                <path d="M116 128 L100 174 L120 138" stroke="#8a919e"/><path d="M184 128 L200 174 L180 138" stroke="#8a919e"/>
+                <circle cx="119" cy="130" r="13" fill="#e9b99a" stroke="none"/><circle cx="181" cy="130" r="13" fill="#e9b99a" stroke="none"/>
+              </g>
+            </g>
+            <g font-family="Fredoka, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="42" text-anchor="middle" stroke="#14171c" stroke-width="9" stroke-linejoin="round" paint-order="stroke">
+              <g class="pose a"><use href="#throw"/><text x="252" y="96" fill="#3df5aa" transform="rotate(5 252 96)">HUSS</text></g>
+              <g class="pose b"><use href="#throw" transform="translate(300 0) scale(-1 1)"/><text x="50" y="102" fill="#ff5f5f" transform="rotate(-9 50 102)">HUSS</text></g>
+              <g class="pose c"><use href="#throw"/><text x="250" y="214" fill="#ab8cff" transform="rotate(-6 250 214)">HUSS</text></g>
+            </g>
+          </svg>
+          <div>
+            <h1><span>HUSS </span><span>HUSS </span><span>HUSS</span></h1>
+            <p>Throw both arms to one side, then the other. Every throw goes HUSS.</p>
+            <button class="btn primary" id="startBtn" type="button">Start camera</button>
+            <p class="status" id="introStatus" role="status">Loading body tracking…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bar" aria-label="Controls">
+    <label title="How fast a throw has to be. Lower it if some throws don't count, raise it if small moves do.">Trigger speed
+      <input id="trigger" type="range" min="2" max="8" step="0.1"><output id="triggerVal">4.0</output>
+    </label>
+    <label>Word <input id="word" type="text" maxlength="10" spellcheck="false" autocomplete="off"></label>
+    <div class="group">Sound
+      <span id="soundName">built-in HUSS</span>
+      <button class="btn" id="playBtn" type="button" aria-label="Play the sound" title="Play the sound">▶</button>
+      <button class="btn" id="soundBtn" type="button" aria-expanded="false" aria-controls="soundPanel">Change</button>
+    </div>
+    <div class="group">Camera
+      <select id="camSelect" aria-label="Camera"><option value="">Default camera</option></select>
+      <button class="btn" id="flipBtn" type="button" title="Next camera (front / back on a phone)" hidden>Flip</button>
+    </div>
+    <div class="group end">
+      <button class="btn" id="resetBtn" type="button" title="Reset the counters (X)">Reset</button>
+      <button class="btn" id="fsBtn" type="button" title="Full screen (F)" hidden>Full screen</button>
+      <button class="btn" id="recBtn" type="button" title="Record a clip with sound (R)"><span class="dot"></span><span id="recLabel">Rec clip</span></button>
+    </div>
+    <div class="choices" id="soundPanel" hidden>
+      <button class="choice" id="tabBtn" type="button"><b>From another tab</b>Open the reel or short in a second tab, click this, pick that tab, then press play there. It keeps only the HUSSes.</button>
+      <button class="choice" id="micBtn" type="button"><b>From your mic</b>Play it out loud next to the mic, or just say it yourself.</button>
+      <button class="choice" id="fileBtn" type="button"><b>From a file</b>An mp3, m4a, wav or mp4. You can also drop one anywhere on this page.</button>
+      <button class="choice" id="voiceBtn" type="button" hidden><b>Built-in HUSS</b>Go back to the sound it came with.</button>
+      <input id="fileInput" type="file" accept="audio/*,video/*" hidden>
+    </div>
+  </section>
+
+  <section class="terminal" aria-label="Log"><div id="log" class="log" role="log" aria-live="polite"></div></section>
+  <p class="keys"><kbd>Q</kbd> stop &nbsp; <kbd>R</kbd> record a clip &nbsp; <kbd>F</kbd> full screen &nbsp; <kbd>X</kbd> reset</p>
+</main>
+<div class="drop" id="drop" hidden>Drop it to use its sound</div>
+
+<script>
+  // Opened by double-clicking? Browsers block cameras and modules that way.
+  if (location.protocol === "file:") {
+    var s = document.getElementById("introStatus");
+    s.className = "status err";
+    s.textContent = "Open a terminal in this folder, run npm start, then go to http://localhost:4877";
+    document.getElementById("startBtn").disabled = true;
+  }
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Private key for the local phone address. Never upload this.
+certs/
+*.pem
+.env*
+
+# Your own recordings (Rec clip)
+huss-*.mp4
+huss-*.webm
+
+# Made by tools
+node_modules/
+.vercel
+*.log

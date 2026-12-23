@@ -1,0 +1,10 @@
+{
+  "name": "huss-dab-tracking",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Throw your arms side to side at the camera and every throw goes HUSS.",
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs"
+  }
+}
