@@ -1,0 +1,94 @@
+/* The text pages, and the text under the app on the home page. */
+
+/* Until the real fonts arrive, Arial (Roboto on Android) stands in, scaled to
+   the same width and height, so nothing jumps when they do. */
+@font-face { font-family: "Barlow wait"; font-weight: 400 500; src: local("Arial"), local("Roboto"), local("Helvetica"); size-adjust: 96.5%; ascent-override: 103.6%; descent-override: 20.7%; line-gap-override: 0%; }
+@font-face { font-family: "Barlow wait"; font-weight: 600 700; src: local("Arial Bold"), local("Roboto Bold"), local("Helvetica Bold"); size-adjust: 90.6%; ascent-override: 110.4%; descent-override: 22.1%; line-gap-override: 0%; }
+@font-face { font-family: "Fredoka wait"; font-weight: 600 700; src: local("Arial Bold"), local("Roboto Bold"), local("Helvetica Bold"); size-adjust: 92.9%; ascent-override: 104.4%; descent-override: 25.8%; line-gap-override: 0%; }
+
+:root {
+  --bg: #101216; --panel: #1a1d23; --line: rgba(255, 255, 255, .1); --text: #e9ebef; --muted: #a9afba;
+  --green: #3df5aa; --purple: #ab8cff; --yellow: #ffc033; --red: #ff5f5f;
+  --sans: Barlow, "Barlow wait", "Segoe UI", system-ui, sans-serif;
+  --fat: Fredoka, "Fredoka wait", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 500 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; max-width: 1120px; margin: 0 auto; padding: 18px 16px; }
+.brand { font: 700 24px/1 var(--fat); text-decoration: none; white-space: nowrap; color: var(--green); }
+.brand span:nth-child(2) { color: var(--red); }
+.brand span:nth-child(3) { color: var(--purple); }
+.top nav { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.top nav a { padding: 6px 0; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; }
+.top nav a:hover, .top nav a[aria-current] { color: var(--text); }
+.top nav a[aria-current] { box-shadow: inset 0 -2px var(--green); }
+
+.text { max-width: 760px; margin: 0 auto; padding: 14px 16px 30px; font-size: 17.5px; line-height: 1.62; }
+.text.about { width: 100%; max-width: 1120px; padding: 34px 4px 10px; }
+.text.about > * { max-width: 760px; }
+.text.about > .cards, .text.about > .two { max-width: none; }
+.text h1 { margin: 10px 0 6px; font: 700 clamp(32px, 6vw, 50px)/1.08 var(--fat); text-wrap: balance; }
+.whole { white-space: nowrap; }
+.text h2 { margin: 44px 0 10px; font: 600 clamp(23px, 3.4vw, 29px)/1.2 var(--fat); text-wrap: balance; }
+.text.about > h2:first-child { margin-top: 0; }
+.text h3 { margin: 26px 0 4px; font: 600 19px/1.35 var(--sans); }
+.text p, .text ul, .text ol, .text dl { margin: 0 0 14px; }
+.text li { margin: 0 0 7px; }
+.text a { color: var(--green); text-underline-offset: 3px; }
+.text a:focus-visible, .top a:focus-visible, .foot a:focus-visible, .text button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+.text strong { font-weight: 600; color: #fff; }
+.text sup { line-height: 0; font-size: 12px; }
+.text sup a { padding: 0 2px; text-decoration: none; }
+.text dt { margin-top: 12px; font-weight: 600; color: #fff; }
+.text dd { margin: 0; }
+.text .lead { font-size: 20px; line-height: 1.55; color: #f4f5f7; }
+.text .by { margin: 0 0 20px; color: var(--muted); font-size: 15px; }
+.text .by a { color: inherit; }
+.text .note { color: var(--muted); font-size: 15.5px; }
+
+.text table { width: 100%; margin: 6px 0 18px; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
+.text th, .text td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.text thead th { color: var(--muted); font-weight: 600; font-size: 14.5px; }
+.text tbody th { font-weight: 600; color: #fff; }
+.text td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wide { overflow-x: auto; }
+.text pre { margin: 6px 0 18px; padding: 14px 16px; overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font: 14px/1.6 ui-monospace, "JetBrains Mono", Consolas, monospace; color: #d6dae1; }
+.text code { font: .88em/1.4 ui-monospace, "JetBrains Mono", Consolas, monospace; color: #d6dae1; }
+.text figure { margin: 20px 0 24px; }
+.text figure img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.text figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; }
+
+.go { display: inline-block; padding: 13px 24px; border-radius: 10px; background: var(--green); color: #07130d; font: 600 17px/1.2 var(--sans); text-decoration: none; }
+.text a.go { color: #07130d; }
+.go:hover { background: #7bfac8; }
+.try { margin: 50px 0 0; padding: 24px 26px 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.text .try h2 { margin: 0 0 6px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; padding: 0; list-style: none; }
+.text .cards li { margin: 0; }
+.cards a { display: block; height: 100%; padding: 15px 17px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 15.5px; line-height: 1.45; text-decoration: none; }
+.text .cards a { color: var(--muted); }
+.cards a:hover { border-color: rgba(255, 255, 255, .3); }
+.cards b { display: block; margin-bottom: 3px; color: var(--text); font-size: 17px; font-weight: 600; }
+.sources { font-size: 15.5px; }
+.sources li { color: var(--muted); }
+
+.pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 12px; margin: 18px 0 8px; }
+.pad { appearance: none; padding: 24px 10px 18px; border: 0; border-radius: 14px; background: var(--c); color: #14171c; font: 700 26px/1 var(--fat); cursor: pointer; transition: transform .06s; }
+.pad small { display: block; margin-top: 8px; font: 600 14px/1.2 var(--sans); }
+.pad:active, .pad.on { transform: scale(.95); }
+.pad.big { grid-column: 1 / -1; font-size: clamp(30px, 8vw, 50px); }
+
+.foot { max-width: 1120px; margin: 26px auto 0; padding: 18px 16px 34px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+.foot a { color: inherit; }
+.foot p { margin: 0; max-width: 76ch; }
+
+@media (max-width: 600px) {
+  .top { padding: 14px 16px 10px; }
+  .text { font-size: 17px; }
+  .text .lead { font-size: 18.5px; }
+  .text.about { padding-inline: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .pad { transition: none; } }

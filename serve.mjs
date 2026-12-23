@@ -36,6 +36,9 @@ const TYPES = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".svg": "image/svg+xml",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
   ".ico": "image/x-icon",
 };
 
@@ -44,6 +47,7 @@ async function handle(req, res) {
     let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (path.endsWith("/")) path += "index.html";
     if (path.split("/").some((part) => part.startsWith("."))) throw new Error("hidden");
+    if (!extname(path)) path += ".html"; // /huss-sound-effect is huss-sound-effect.html, like on Vercel
     const file = resolve(root, "." + path);
     if (!file.startsWith(root + sep)) throw new Error("outside");
     if (!(await stat(file)).isFile()) throw new Error("not a file");
@@ -53,7 +57,9 @@ async function handle(req, res) {
     });
     createReadStream(file).pipe(res);
   } catch {
-    res.writeHead(404, { "Content-Type": "text/plain" }).end("Not found");
+    const page = join(root, "404.html"), html = existsSync(page) && (req.headers.accept || "").includes("text/html");
+    res.writeHead(404, { "Content-Type": html ? TYPES[".html"] : "text/plain" });
+    if (html) createReadStream(page).pipe(res); else res.end("Not found");
   }
 }
 

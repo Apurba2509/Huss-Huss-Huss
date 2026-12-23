@@ -1,8 +1,14 @@
-# HUSS · Dab Tracking
+# HUSS HUSS HUSS hand tracking
 
-The "huss huss huss" move, tracked by your camera. Throw both arms to one side, then the other, and every throw goes **HUSS**: the sound plays and a sticker slams in where your hand lands. Inspired by [this reel](https://www.instagram.com/reel/Dgcyu9zSiPM/).
+**[Try it: huss-huss-huss-chi.vercel.app](https://huss-huss-huss-chi.vercel.app/)**
+
+[![A figure throwing both arms to the side, with HUSS stickers](public/img/huss-detector.png)](https://huss-huss-huss-chi.vercel.app/)
+
+A HUSS detector for your browser: the "huss huss huss" move, tracked by your camera. Throw both arms to one side, then the other, and every throw goes **HUSS**: the sound plays and a sticker slams in where your hand lands. Inspired by [this reel](https://www.instagram.com/reel/Dgcyu9zSiPM/).
 
 It runs in the browser. The video never leaves your device.
+
+More on the site: [what HUSS HUSS HUSS means](https://huss-huss-huss-chi.vercel.app/what-is-huss-huss-huss) · [how to do the trend](https://huss-huss-huss-chi.vercel.app/how-to-do-the-huss-trend) · [free HUSS sound effects](https://huss-huss-huss-chi.vercel.app/huss-sound-effect) · [how the detector works](https://huss-huss-huss-chi.vercel.app/how-it-works) · [all HUSS detectors](https://huss-huss-huss-chi.vercel.app/huss-detectors)
 
 ## Run it
 
@@ -29,6 +35,21 @@ Share the short address, `your-project.vercel.app`. The long preview addresses a
 `certs/` holds a private key for the local phone address. It stays on this computer: `.gitignore` keeps it out of GitHub and `.vercelignore` out of Vercel.
 
 Links opened inside Instagram, TikTok and other apps often can't use the camera. The page tells people to open it in their normal browser.
+
+## The text pages
+
+The pages about the trend, the search data, the sitemap and the share cards are made from the texts in `site/pages/`. Don't edit them in `public/`: change the text in `site/pages/`, then run
+
+```
+npm run pages
+```
+
+It also checks titles, links and pictures and tells you what's wrong.
+
+- **New address?** Change `address` in `site/site.json`, then run `npm run pages` and `npm run cards`. Every page, link and the sitemap follow.
+- **Google or Bing want proof that the site is yours?** Put the code from their HTML tag into `googleCode` or `bingCode` in `site/site.json` and run `npm run pages`.
+- `npm run cards` makes the share pictures again (needs Edge or Chrome), `npm run sounds` the HUSS sounds.
+- `npm run ping` tells Bing and other search engines about the pages, once they're online.
 
 ## For good tracking
 
@@ -71,6 +92,8 @@ The site is in `public/`:
 - `motion.js`: how much moves in the picture, for when the hands are out of sight
 - `swing.js`: the rule for one throw = one HUSS
 - `voice.js`: the HUSS voice, and finding HUSSes in a recording
+- `pages.css`: the look of the text pages. Those pages, `sitemap.xml`, `robots.txt` and `llms.txt` are made by `npm run pages`.
+- `sounds/`: HUSS sounds to download. They're free to use for anything.
 
 Outside it, only for this computer: `serve.mjs` (the small local server) and `certs/`. `vercel.json` tells Vercel to use `public/`.
 

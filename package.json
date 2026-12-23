@@ -5,6 +5,11 @@
   "description": "Throw your arms side to side at the camera and every throw goes HUSS.",
   "type": "module",
   "scripts": {
-    "start": "node serve.mjs"
-  }
+    "start": "node serve.mjs",
+    "pages": "node site/build.mjs",
+    "cards": "node site/cards.mjs",
+    "sounds": "node site/sounds.mjs",
+    "ping": "node site/ping.mjs"
+  },
+  "homepage": "https://huss-huss-huss-chi.vercel.app"
 }

@@ -777,6 +777,7 @@ async function start() {
   if (state.running) return;
   els.startBtn.disabled = true;
   audio.ensure(); // sound has to be unlocked inside the click
+  warmUp();
   try {
     if (!window.isSecureContext) throw Object.assign(new Error("insecure"), { name: "InsecureContext" });
     if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error("no camera support"), { name: "NoSupport" });
@@ -971,11 +972,21 @@ log("HUSS · dab tracking", "dim");
 updateSoundUI();
 loadSavedSound();
 refreshCameras();
-tracker.start();
-tracker.ready.then(
-  () => setIntroStatus("Ready. Everything runs on your device; the video never leaves it."),
-  (err) => { console.error(err); setIntroStatus("Couldn't load the body tracking. Check your internet connection and reload.", true); },
-);
+
+// The tracking is a big download. It starts as soon as somebody touches the app,
+// so it's usually ready when they press Start, but people (and search engines)
+// who only read the page don't have to load it.
+function warmUp() {
+  if (tracker.ready) return;
+  if (!state.running && !els.startBtn.disabled) setIntroStatus("Loading body tracking…");
+  tracker.start();
+  tracker.ready.then(
+    () => { if (!state.running && !els.startBtn.disabled) setIntroStatus("Ready. Everything runs on your device; the video never leaves it."); },
+    (err) => { console.error(err); setIntroStatus("Couldn't load the body tracking. Check your internet connection and reload.", true); },
+  );
+}
+for (const event of ["pointerover", "pointerdown", "focusin"]) document.querySelector(".window").addEventListener(event, warmUp, { once: true, passive: true });
+window.addEventListener("keydown", warmUp, { once: true });
 
 // Handy for poking at it from the dev console.
 window.__huss = { state, settings, audio, motion, trigger, skin, hands, tracker };

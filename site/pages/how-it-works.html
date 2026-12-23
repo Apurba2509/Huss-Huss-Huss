@@ -1,0 +1,97 @@
+---
+{
+  "path": "/how-it-works",
+  "order": 4,
+  "nav": "How it works",
+  "type": "TechArticle",
+  "title": "How to Build a HUSS Detector With MediaPipe in the Browser",
+  "heading": "How to build a HUSS detector in the browser",
+  "description": "Catching fast hands with a webcam: MediaPipe pose tracking, speed in shoulder widths, and the smoothing that hides quick moves, with test results and code.",
+  "card": "How the detector works",
+  "cardText": "For developers: MediaPipe, fast hands, code and test results.",
+  "published": "2026-12-23",
+  "updated": "2026-12-23",
+  "image": "/img/how-it-works.png",
+  "imageText": "How to build a HUSS detector with MediaPipe in the browser",
+  "about": ["MediaPipe", "Pose estimation", "JavaScript"],
+  "faq": [
+    ["Why does MediaPipe pose lag behind fast movements?", "In video mode it smooths its points over time to stop them from shaking. Fast movement back and forth looks like shaking to that filter, so it gets flattened. Passing timestamps that run faster than real time, for example 30 times, makes the filter let the movement through."],
+    ["Should I use the MediaPipe hand model or the pose model?", "For fast arm moves on ordinary webcams, the pose model. In our dim and blurry test clips the hand model found a hand in only about a quarter of the frames. The pose model kept following the wrists."],
+    ["Can I use this code?", "Yes, it's on GitHub under the MIT license."]
+  ]
+}
+---
+<p class="lead">A HUSS detector has one job: notice a hand that moves very fast for a tenth of a second, on a cheap webcam, in a room with bad light. The body tracking is the easy part. Here is what made the difference, with numbers from our tests.</p>
+
+<p>The whole thing is plain JavaScript without a build step, and <a href="{{code}}">the code is on GitHub</a>.</p>
+
+<h2>1. Track the body, not the fingers</h2>
+<p>MediaPipe has a hand model with 21 points per hand. It's great for slow, clear hands. A hand that's being thrown is a smear. In our dim and blurry test clips the hand model found a hand in about one frame out of four.</p>
+<p>The <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker">pose model</a> looks at the whole body, so it still knows where the arm is going. On the same bad clips its hand position was typically off by only 0.02 to 0.07 shoulder widths, a few centimetres.</p>
+
+<h2>2. Measure in shoulder widths</h2>
+<p>Pixels per second mean nothing: somebody close to the camera covers more pixels. Divide by the distance between the shoulders and the number is the same at any distance.</p>
+<pre><code>const width = Math.hypot(left.x - right.x, left.y - right.y); // shoulders
+const speed = Math.hypot(hand.x - was.x, hand.y - was.y) / width / (t - was.t);
+// talking: up to about 4 · a HUSS: 5 to 9</code></pre>
+
+<h2>3. Stop MediaPipe from smoothing the move away</h2>
+<p>This one is easy to miss. In video mode MediaPipe smooths its points over time so they don't shake. Its filter lets steady movement through, but quick movement back and forth looks like shaking, and the HUSS move <em>is</em> quick movement back and forth. In one clip of fast clapping, a hand that really moved at 9.1 shoulder widths per second came out as 2.5.</p>
+<p>There is no switch for it in the web version. But the filter uses the time between frames to decide how much to smooth. Tell it more time has passed and it lets go:</p>
+<pre><code>// real time runs at 1x, this clock runs at 30x
+landmarker.detectForVideo(frame, t * 30);</code></pre>
+<div class="wide"><table>
+<thead><tr><th scope="col">Ten quick one-hand swipes</th><th scope="col">Normal clock</th><th scope="col">30 times faster</th></tr></thead>
+<tbody>
+<tr><th scope="row">Caught, good camera</th><td>5</td><td>8</td></tr>
+<tr><th scope="row">Caught, dim and noisy camera</th><td>7</td><td>9</td></tr>
+<tr><th scope="row">Delay, good camera</th><td>52 ms</td><td>25 ms</td></tr>
+</tbody>
+</table></div>
+<p>The price is a little more shaking when a hand is still, so we smooth the boxes on screen ourselves, and only while the hand is slow.</p>
+
+<h2>4. Check that it's really a hand</h2>
+<p>The pose model always returns two wrists, even when your hands are under the table. It will happily put one on a shirt or a plant. Two checks sort that out:</p>
+<ul>
+<li><strong>Colour.</strong> We learn the skin colour from the person's own cheeks, a second is enough, and compare. The spot has to look more like the face than like the clothes.</li>
+<li><strong>Change.</strong> If a hand moved from A to B, the picture must have changed at A and at B. If it didn't, the model only changed its mind.</li>
+</ul>
+<p>The second check removed more than half of the extra HUSSes in our arm-throw tests, 17 down to 7, without losing a single throw.</p>
+
+<h2>5. Have a plan for hands that leave the picture</h2>
+<p>People sit close to a laptop, so their hands fly out of the picture in the middle of a throw. Then we count how much of the picture is moving, on a grey copy that's only 160 pixels wide. That takes about a millisecond per frame.</p>
+<p>The trick is to know how much of a throw you <em>could</em> see. Somebody standing back shows all of it, somebody sitting close maybe a fifth. Divide by that share and the same throw reads about the same at every distance.</p>
+
+<h2>6. One throw, one HUSS</h2>
+<p>The speed crosses the line: HUSS. Then it has to drop before the next one counts.</p>
+<pre><code>if (ready &amp;&amp; speed &gt;= line) {
+  huss();
+  ready = false;
+  top = speed;
+} else if (!ready) {
+  top = Math.max(top, speed);
+  if (speed &lt; top * 0.7) ready = true;
+}</code></pre>
+<p>The bar on screen shows this exact speed and this exact line. If it's over the line, you hear it.</p>
+
+<h2>Did it help?</h2>
+<p>We tested with clips of real people: talking, clapping, waving, and a dancer whose arm throws we re-timed. Some were sped up 2.5 times, some made dark, blurry and noisy on purpose. “Before” went by movement in the picture alone.</p>
+<div class="wide"><table>
+<thead><tr><th scope="col">Moves caught</th><th scope="col">Before</th><th scope="col">Now</th></tr></thead>
+<tbody>
+<tr><th scope="row">Small, quick swipes</th><td>14 of 73</td><td>51 of 73</td></tr>
+<tr><th scope="row">Other fast hand moves</th><td>7 of 47</td><td>38 of 47</td></tr>
+<tr><th scope="row">Arm throws, sitting close</th><td>35 of 54</td><td>54 of 54</td></tr>
+<tr><th scope="row">Arm throws, further back</th><td>54 of 54</td><td>54 of 54</td></tr>
+</tbody>
+</table></div>
+
+<h2>What it still can't do</h2>
+<ul>
+<li>Big, quick gestures while talking can set it off. A fast arm is a fast arm.</li>
+<li>When the computer is so busy that tracking drops below about 12 frames per second, small swipes get missed.</li>
+<li>Strongly coloured light confuses the skin check.</li>
+</ul>
+<p>If you want to build your own, <a href="/huss-detectors">the other HUSS projects</a> are worth a look too. Several are in Python.</p>
+
+{{faq}}

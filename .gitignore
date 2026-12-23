@@ -11,3 +11,6 @@ huss-*.webm
 node_modules/
 .vercel
 *.log
+
+# Your notes for getting links
+BACKLINKS.md

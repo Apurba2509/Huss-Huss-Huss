@@ -1,0 +1,26 @@
+# HUSS HUSS HUSS
+
+> Throw your arms at the camera and every throw goes HUSS. A free HUSS HUSS HUSS hand tracker for phone and laptop. No app, no sign-up, nothing uploaded.
+
+This is a HUSS detector: a free web page that watches your hands through your camera and goes HUSS every time you throw your arms. It plays the sound, puts a HUSS sticker where your hand lands and shows how fast you were. It runs on phones and laptops, and your video never leaves your device.
+
+## Pages
+
+- [HUSS detector](https://huss-huss-huss-chi.vercel.app/): Throw your arms at the camera and every throw goes HUSS. A free HUSS HUSS HUSS hand tracker for phone and laptop. No app, no sign-up, nothing uploaded.
+- [What does HUSS HUSS HUSS mean?](https://huss-huss-huss-chi.vercel.app/what-is-huss-huss-huss): Huss is the sound of a hard breath out. Who started HUSS HUSS HUSS on November 13, 2026, a dated timeline, and how it turned into a dance and an arm throw.
+- [How to do the HUSS HUSS HUSS trend](https://huss-huss-huss-chi.vercel.app/how-to-do-the-huss-trend): Throw both arms to one side, then the other, with one sharp huss per throw, three in a row. The steps, the timing measured frame by frame, and how to film it.
+- [HUSS sound effect](https://huss-huss-huss-chi.vercel.app/huss-sound-effect): Press the button, get a HUSS. Seven HUSS sounds to play and download as WAV, free for videos, streams, games and apps. No sign-up, and no credit needed.
+- [How to build a HUSS detector in the browser](https://huss-huss-huss-chi.vercel.app/how-it-works): Catching fast hands with a webcam: MediaPipe pose tracking, speed in shoulder widths, and the smoothing that hides quick moves, with test results and code.
+- [Every HUSS detector we could find](https://huss-huss-huss-chi.vercel.app/huss-detectors): The HUSS HUSS HUSS hand trackers people have built: eight to play in your browser right now, nine in Python with source code. Checked December 23, 2026.
+- [HUSS HUSS HUSS का मतलब क्या है?](https://huss-huss-huss-chi.vercel.app/hi/huss-huss-huss-meaning-in-hindi): Huss का मतलब है ज़ोर से साँस छोड़ने की आवाज़। HUSS HUSS HUSS ट्रेंड किसने शुरू किया, यह वायरल क्यों हुआ और इसे कैसे करते हैं, आसान हिंदी में।
+- [HUSS HUSS HUSS মানে কী?](https://huss-huss-huss-chi.vercel.app/bn/huss-huss-huss-meaning-in-bengali): Huss মানে জোরে শ্বাস ছাড়ার শব্দ। HUSS HUSS HUSS ট্রেন্ড কে শুরু করল, কেন ভাইরাল হলো আর কীভাবে করতে হয়, সহজ বাংলায় পুরো গল্প।
+
+## Facts measured for this site
+
+- In the HUSS move both arms are thrown to one side, then to the other: one HUSS per throw, usually three in a row, 0.19 to 0.35 seconds apart. Measured frame by frame in the original hand-tracking reel and in popular dance videos, December 2026.
+- A HUSS swipe moves the hand at about 5 to 9 shoulder widths per second. While people talk, their hands reach about 4.
+- This detector counts a HUSS from 4 shoulder widths per second. The line can be moved.
+
+## Code
+
+- [Source on GitHub](https://github.com/Apurba2509/Huss-Huss-Huss), MIT license
